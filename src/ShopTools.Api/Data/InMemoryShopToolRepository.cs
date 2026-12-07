@@ -6,7 +6,7 @@ namespace ShopTools.Api.Data;
    IN-MEMORY SHOP TOOL REPOSITORY
    Keeps the tools in a plain list while the API is running.
    Restart the API and it goes back to the starter tools,
-   which is honestly perfect for recording a demo.
+   so there's always a clean slate to work from.
    ========================================================== */
 
 /// <summary>
@@ -29,7 +29,7 @@ public class InMemoryShopToolRepository : IShopToolRepository
         AddStarterTool("Digital Caliper (6 in)", "Measuring", 4, "Inspection bench, drawer 1", "Zero it before every check.");
         AddStarterTool("Outside Micrometer (0-1 in)", "Measuring", 2, "Inspection bench, drawer 2", null);
         AddStarterTool("Carbide End Mill (1/2 in)", "Cutting", 12, "Tool crib, bin C-14", "Check the flutes for chips before loading.");
-        // the angle brackets in this one are on purpose, the app should show them as plain text
+        // angle brackets in here are a test: the app has to print them as plain text, not bold
         AddStarterTool("Lathe Chuck Key", "Hand Tools", 1, "Lathe 2", "Never leave it in the chuck. <b>Never.</b>");
     }
 

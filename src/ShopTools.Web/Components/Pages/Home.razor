@@ -19,7 +19,7 @@
 
 <header class="page-header">
     <h1>Shop Tools</h1>
-    <p class="muted">A tiny tool crib. Every change goes through the Shop Tools API.</p>
+    <p class="muted">What's in the crib, how many, and where it lives.</p>
 </header>
 
 @* ---------- status banner (what just happened) ---------- *@
@@ -34,8 +34,8 @@
     <section class="card list-card">
         <div class="list-header">
             <h2>Tools</h2>
-            <button class="button button-lavender" @onclick="LoadToolsAsync" disabled="@isLoading">
-                @(isLoading ? "Loading..." : "Refresh (GET)")
+            <button class="button button-outline" @onclick="LoadToolsAsync" disabled="@isLoading">
+                @(isLoading ? "Loading..." : "Refresh")
             </button>
         </div>
 
@@ -44,7 +44,7 @@
         {
             <div class="state state-loading" role="status">
                 <span class="spinner" aria-hidden="true"></span>
-                Loading tools from the API...
+                Loading tools...
             </div>
         }
         else if (loadError is not null)
@@ -52,14 +52,14 @@
             <div class="state state-error" role="alert">
                 <strong>Couldn't load the tools.</strong>
                 <span>@loadError</span>
-                <button class="button button-pink" @onclick="LoadToolsAsync">Try again</button>
+                <button class="button button-danger" @onclick="LoadToolsAsync">Try again</button>
             </div>
         }
         else if (tools is null || tools.Count == 0)
         {
             <div class="state state-empty">
                 <strong>The tool crib is empty.</strong>
-                <span>The API sent back an empty list. Add a tool with the form to fill it back up.</span>
+                <span>Nothing in here yet. Add a tool to get started.</span>
             </div>
         }
         else
@@ -90,8 +90,8 @@
                             <td class="notes">@tool.Notes</td>
                             <td class="muted">@tool.UpdatedAtUtc.ToLocalTime().ToString("h:mm:ss tt")</td>
                             <td class="row-buttons">
-                                <button class="button button-small button-sky" @onclick="() => StartEditAsync(tool.Id)" disabled="@IsBusy">Edit</button>
-                                <button class="button button-small button-pink" @onclick="() => DeleteToolAsync(tool)" disabled="@IsBusy">
+                                <button class="button button-small button-secondary" @onclick="() => StartEditAsync(tool.Id)" disabled="@IsBusy">Edit</button>
+                                <button class="button button-small button-danger" @onclick="() => DeleteToolAsync(tool)" disabled="@IsBusy">
                                     @(deletingToolId == tool.Id ? "Deleting..." : "Delete")
                                 </button>
                             </td>
@@ -125,7 +125,7 @@
     private bool isSaving;
     private int? deletingToolId;
 
-    // the row that just got made or changed gets a glow so you can spot it in the video
+    // the row that just got made or changed gets a glow so it's easy to spot
     private int? highlightToolId;
 
     private string? statusMessage;
@@ -213,8 +213,7 @@
         }
 
         string action = isUpdate ? "Updated" : "Added";
-        string method = isUpdate ? "PUT" : "POST";
-        ShowStatus($"{action} \"{result.Data.Name}\" (id {result.Data.Id}). {method} came back {result.StatusCode}.", false);
+        ShowStatus($"{action} \"{result.Data.Name}\".", false);
 
         highlightToolId = result.Data.Id;
         CancelEdit();
@@ -226,7 +225,7 @@
     /* ---------- DELETE: toss a tool ---------- */
 
     /// <summary>
-    /// Deletes the tool, then reloads the list so you can see it's really gone.
+    /// Deletes the tool, then reloads the list to prove it's really gone.
     /// </summary>
     private async Task DeleteToolAsync(ShopTool tool)
     {
@@ -249,7 +248,7 @@
             CancelEdit();
         }
 
-        ShowStatus($"Deleted \"{tool.Name}\" (id {tool.Id}). DELETE came back {result.StatusCode}.", false);
+        ShowStatus($"Deleted \"{tool.Name}\".", false);
         highlightToolId = null;
         await LoadToolsAsync();
     }

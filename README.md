@@ -1,10 +1,10 @@
 # Shop Tools: API + Consumer App
 
-Web Programming 1, Week 8 midterm.
+My Week 8 midterm for Web Programming 1.
 
-A tiny tool crib. The **Shop Tools API** keeps track of shop tools (name, category, how many, where they live, notes). The **Shop Tools app** is a local web page that talks to that API so you can list, add, edit and delete tools, and see every request it makes.
+Shop Tools is a tool crib tracker. Coming from the shop floor, the tool crib was the first thing that came to mind for "a resource worth building an API around": every tool has a name, a category, a count, a spot it's supposed to live, and notes (usually a warning somebody learned the hard way).
 
-Both halves are C# on .NET 10:
+It's two C# apps on .NET 10:
 
 | Folder | What it is | Runs on |
 |---|---|---|
@@ -14,7 +14,7 @@ Both halves are C# on .NET 10:
 
 ## Running it locally
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download). No database, no keys, no accounts.
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). No database, no keys, no accounts.
 
 Open two terminals in the repo folder.
 
@@ -24,7 +24,7 @@ Open two terminals in the repo folder.
 dotnet run --project src/ShopTools.Api
 ```
 
-Check it's alive: open http://localhost:5080/api/tools and you should see the starter tools as JSON.
+To make sure it's up, open http://localhost:5080/api/tools. The starter tools show up as JSON.
 
 **Terminal 2, the app:**
 
@@ -34,15 +34,15 @@ dotnet run --project src/ShopTools.Web
 
 Then open http://localhost:5090.
 
-The app finds the API through `ShopToolsApi:BaseUrl` in `src/ShopTools.Web/appsettings.json`. If you move the API to another port, change it there.
+The app finds the API through `ShopToolsApi:BaseUrl` in `src/ShopTools.Web/appsettings.json`. If the API moves ports, that's the one spot to change.
 
-**Run the tests:**
+**Tests:**
 
 ```
 dotnet test
 ```
 
-**Heads up:** the API keeps tools in memory. Restart it and everything goes back to the 4 starter tools. That's on purpose, it makes the demo easy to redo.
+The API keeps tools in memory, so restarting it puts everything back to the 4 starter tools. That's on purpose: a clean slate every run.
 
 ## Routes
 
@@ -70,36 +70,36 @@ Body for POST and PUT:
 
 Rules: name, category and location are required. Quantity is 0 to 9999. Notes are optional (300 characters max).
 
-You can poke every route without the app using `src/ShopTools.Api/ShopTools.Api.http` (VS Code REST Client or Visual Studio).
+Every route can be tried without the app using `src/ShopTools.Api/ShopTools.Api.http` (VS Code REST Client or Visual Studio).
 
 ## Where the app uses each route
 
-- **GET** loads the table when the page opens and when you hit **Refresh (GET)**. Hitting **Edit** also does a GET for that one tool so the form never edits old data.
-- **POST** is the **Add tool (POST)** button on the form.
-- **PUT** is **Save changes (PUT)** after you hit Edit on a row.
+- **GET** loads the table when the page opens and when **Refresh** is clicked. **Edit** also does a GET for that one tool so the form never edits old data.
+- **POST** is the **Add tool** button.
+- **PUT** is **Save changes** after hitting Edit on a row.
 - **DELETE** is the **Delete** button on each row.
 
 After every POST, PUT and DELETE the app does a fresh GET, so the table always shows what the API really has, not a copy the app made up. The **API requests** panel lists each call with its method, route and status code (like `POST /api/tools 201 Created`).
 
-## How the app handles loading, data, empty and failures
+## Loading, data, empty and failures
 
-- **Loading:** while the GET is out, the table spot shows a spinner and "Loading tools from the API...". Buttons say "Saving..." or "Deleting..." and lock while their request is running, so you can't double click.
-- **Data:** tools show in a table. The row you just added or changed gets a soft green glow, and a green banner says what happened and the status code that came back.
-- **Empty:** if the API sends back an empty list, you get a separate yellow "The tool crib is empty" box instead of an empty table. (Delete all 4 tools to see it.)
+- **Loading:** while the GET is out, the table spot shows a spinner and "Loading tools...". Buttons switch to "Saving..." or "Deleting..." and lock while their request runs, so nothing gets double clicked.
+- **Data:** tools show in a table. The row that was just added or changed gets a green highlight, and a banner up top says what happened.
+- **Empty:** if the API sends back an empty list, a separate "The tool crib is empty" box shows instead of an empty table.
 - **Failures:** two kinds, both shown in plain words, never a crash.
-  - The API answered with an error (400, 404, 500): the app reads the API's error message and shows it in a pink banner, like "Tool not found. There's no tool with id 9. (404)".
+  - The API answered with an error (400, 404, 500): the app reads the API's error message and shows it in a red banner, like "Tool not found. There's no tool with id 9. (404)".
   - The API never answered (not running, wrong port, timed out after 10 seconds): the table spot shows "Couldn't reach the Shop Tools API at http://localhost:5080/. Is it running?" with a **Try again** button.
-- **API text stays text:** everything from the API is printed with Blazor's normal `@value` output, which escapes HTML. The starter tool "Lathe Chuck Key" has `<b>Never.</b>` in its notes on purpose. It shows up as those literal characters, not bold, which proves the app isn't trusting the API's text as HTML.
+- **API text stays text:** everything from the API is printed with Blazor's normal `@value` output, which escapes HTML. The Lathe Chuck Key starter tool has `<b>Never.</b>` in its notes as a test. It shows up as those exact characters, not bold, because the app never trusts API text as HTML.
 
-Form checks run in the app first (required fields, quantity range), and the API checks again on its own, so bad data can't get in either way.
+The form checks the basics first (required fields, quantity range) and the API checks again on its own, so bad data can't sneak in either way.
 
 ## How it's built
 
-- **Repository pattern:** the routes only talk to `IShopToolRepository`. Right now that's `InMemoryShopToolRepository`. Swapping in SQL Server or Postgres later means writing one new class and changing one line in `Program.cs`.
-- **One API client:** `ShopToolApiClient` is the only spot in the app that calls the API. It wraps every answer (or no answer) in an `ApiResult`, so pages just check `IsSuccess` and show data or a message.
-- **One form for two jobs:** `ToolForm` handles both Add (POST) and Edit (PUT).
+- **Repository pattern:** the routes only talk to `IShopToolRepository`. Right now that's `InMemoryShopToolRepository`. Moving to SQL Server or Postgres later is one new class and one line in `Program.cs`.
+- **One API client:** `ShopToolApiClient` is the only spot in the app that calls the API. It wraps every answer (or no answer) in an `ApiResult`, so the page just checks `IsSuccess` and shows data or a message.
+- **One form for two jobs:** `ToolForm` handles both adding and editing.
 
-More notes are in [`docs/`](docs/): the [changelog](docs/CHANGELOG.md) and the [demo video script](docs/demo-video-script.md).
+Changes are tracked in the [changelog](docs/CHANGELOG.md).
 
 ## Secrets
 

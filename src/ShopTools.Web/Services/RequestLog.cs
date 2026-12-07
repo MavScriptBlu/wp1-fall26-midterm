@@ -3,8 +3,7 @@ namespace ShopTools.Web.Services;
 /* ==========================================================
    REQUEST LOG
    Keeps the last few API calls (method, route, status) so
-   they show up on screen. That's what makes every GET, POST,
-   PUT and DELETE visible in the demo video.
+   every GET, POST, PUT and DELETE shows up right on screen.
    ========================================================== */
 
 /// <summary>

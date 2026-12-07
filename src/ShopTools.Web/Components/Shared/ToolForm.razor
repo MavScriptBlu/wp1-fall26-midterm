@@ -2,14 +2,13 @@
 
 @* ==========================================================
    TOOL FORM
-   One form that does double duty: Add (POST) and Edit (PUT).
+   One form that does double duty: adding a tool and editing one.
    The page tells it which mode it's in, the form just
    collects the fields and hands them back.
    ========================================================== *@
 
 <section class="card form-card">
     <h2>@(IsEditing ? $"Edit tool #{EditingToolId}" : "Add a tool")</h2>
-    <p class="muted">@(IsEditing ? "Saving sends a PUT to the API." : "Saving sends a POST to the API.")</p>
 
     <EditForm Model="Input" OnValidSubmit="HandleValidSubmit" FormName="tool-form">
         <DataAnnotationsValidator />
@@ -52,8 +51,8 @@
         </label>
 
         <div class="form-buttons">
-            <button type="submit" class="button button-mint" disabled="@IsSaving">
-                @(IsSaving ? "Saving..." : IsEditing ? "Save changes (PUT)" : "Add tool (POST)")
+            <button type="submit" class="button button-primary" disabled="@IsSaving">
+                @(IsSaving ? "Saving..." : IsEditing ? "Save changes" : "Add tool")
             </button>
 
             @if (IsEditing)
