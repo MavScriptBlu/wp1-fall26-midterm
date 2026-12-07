@@ -1,0 +1,33 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Error</PageTitle>
+
+@* ==========================================================
+   ERROR PAGE
+   Only shows when the app itself crashes (not the API).
+   ========================================================== *@
+
+<section class="card">
+    <h1>Well, that broke.</h1>
+    <p class="muted">Something went wrong in the app. Try going <a href="/">back home</a>.</p>
+
+    @if (ShowRequestId)
+    {
+        <p><strong>Request ID:</strong> <code>@RequestId</code></p>
+    }
+</section>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized()
+    {
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    }
+}

@@ -1,0 +1,53 @@
+### ==========================================================
+### SHOP TOOLS API - try every route right from VS Code / VS
+### (start the API first: dotnet run --project src/ShopTools.Api)
+### ==========================================================
+
+@baseUrl = http://localhost:5080
+
+### GET - every tool
+GET {{baseUrl}}/api/tools
+
+### GET - one tool
+GET {{baseUrl}}/api/tools/1
+
+### POST - make a new tool
+POST {{baseUrl}}/api/tools
+Content-Type: application/json
+
+{
+  "name": "Dial Indicator",
+  "category": "Measuring",
+  "quantity": 3,
+  "location": "Inspection bench, drawer 3",
+  "notes": "Magnetic base is in the same drawer."
+}
+
+### PUT - replace tool 1
+PUT {{baseUrl}}/api/tools/1
+Content-Type: application/json
+
+{
+  "name": "Digital Caliper (6 in)",
+  "category": "Measuring",
+  "quantity": 5,
+  "location": "Inspection bench, drawer 1",
+  "notes": "Got a new one, now there's 5."
+}
+
+### DELETE - toss tool 2
+DELETE {{baseUrl}}/api/tools/2
+
+### POST - bad data on purpose (should come back 400)
+POST {{baseUrl}}/api/tools
+Content-Type: application/json
+
+{
+  "name": "",
+  "category": "Measuring",
+  "quantity": -4,
+  "location": ""
+}
+
+### GET - a tool that doesn't exist (should come back 404)
+GET {{baseUrl}}/api/tools/9999

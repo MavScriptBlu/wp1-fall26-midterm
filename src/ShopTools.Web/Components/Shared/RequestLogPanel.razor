@@ -1,0 +1,51 @@
+@implements IDisposable
+@using ShopTools.Web.Services
+@inject RequestLog RequestLog
+
+@* ==========================================================
+   REQUEST LOG PANEL
+   Shows the last few calls the app made to the API, newest
+   on top. This is the "receipt" for the demo video.
+   ========================================================== *@
+
+<section class="card log-card">
+    <h2>API requests</h2>
+
+    @if (RequestLog.Entries.Count == 0)
+    {
+        <p class="muted">No requests yet.</p>
+    }
+    else
+    {
+        <ol class="request-log">
+            @foreach (RequestLogEntry entry in RequestLog.Entries)
+            {
+                <li class="@(entry.IsSuccess ? "log-ok" : "log-bad")">
+                    <span class="log-time">@entry.TimeLocal.ToString("h:mm:ss tt")</span>
+                    <span class="method method-@entry.Method.ToLowerInvariant()">@entry.Method</span>
+                    <code>@entry.Route</code>
+                    <span class="log-outcome">@entry.Outcome</span>
+                </li>
+            }
+        </ol>
+    }
+</section>
+
+@code {
+    protected override void OnInitialized()
+    {
+        // redraw whenever a new call lands in the log
+        RequestLog.Changed += HandleLogChanged;
+    }
+
+    private void HandleLogChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        // unhook so a closed tab doesn't keep this panel alive
+        RequestLog.Changed -= HandleLogChanged;
+    }
+}

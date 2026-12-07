@@ -1,0 +1,364 @@
+/* ==========================================================
+   SHOP TOOLS - BluOS "Scratchpad Pastel" look
+   Near-black ink surfaces, pastel accents, and text on a
+   pastel fill is always dark ink (never white).
+   ========================================================== */
+
+:root {
+    --ink-900: #080808;
+    --ink-800: #0A0A0A;
+    --ink-700: #0E0E0E;
+    --ink-600: #111111;
+    --ink-500: #232323;
+
+    --pink: #F16090;
+    --lavender: #B3B8E3;
+    --sky: #89C5E3;
+    --mint: #97F0B0;
+    --butter: #EFE060;
+    --peach: #F0A060;
+
+    --text-body: #F3EEE4;
+    --text-muted: rgba(243, 238, 228, 0.6);
+    --text-faint: rgba(243, 238, 228, 0.18);
+
+    --font-heading: "Kalam", "Comic Sans MS", cursive;
+    --font-body: "Architects Daughter", "Segoe Print", cursive;
+}
+
+/* ---------- page basics ---------- */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text-body);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 155%;
+    background:
+        radial-gradient(circle at 15% 0%, rgba(179, 184, 227, 0.08), transparent 45%),
+        repeating-linear-gradient(135deg, transparent 0 14px, rgba(255, 255, 255, 0.012) 14px 15px),
+        var(--ink-800);
+}
+
+h1, h2, button, label {
+    font-family: var(--font-heading);
+}
+
+h1 {
+    margin: 0;
+    font-size: 2.4rem;
+    /* the one shimmer on the page: the scratch-off rainbow title */
+    background: linear-gradient(90deg, var(--pink), var(--lavender), var(--sky), var(--mint), var(--butter), var(--peach));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.3rem;
+}
+
+a {
+    color: var(--lavender);
+}
+
+code {
+    color: var(--peach);
+}
+
+.muted {
+    color: var(--text-muted);
+}
+
+.page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.page-header {
+    margin-bottom: 1rem;
+}
+
+/* ---------- layout + cards ---------- */
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.side-column {
+    display: grid;
+    gap: 1rem;
+}
+
+.card {
+    background: var(--ink-600);
+    border: 1px solid var(--lavender);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+}
+
+.list-card {
+    border-color: var(--sky);
+    overflow-x: auto;
+}
+
+.form-card {
+    border-color: var(--mint);
+}
+
+.log-card {
+    border-color: var(--peach);
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* ---------- buttons (dark ink text on pastel, always) ---------- */
+
+.button {
+    border: none;
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    font-size: 1rem;
+    color: var(--ink-900);
+    cursor: pointer;
+}
+
+.button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 1px solid var(--butter);
+    outline-offset: 2px;
+}
+
+.button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.button-small {
+    padding: 0.2rem 0.7rem;
+    font-size: 0.9rem;
+}
+
+.button-mint { background: var(--mint); }
+.button-sky { background: var(--sky); }
+.button-pink { background: var(--pink); }
+.button-lavender { background: var(--lavender); }
+
+.button-ghost {
+    background: transparent;
+    color: var(--text-body);
+    border: 1px solid var(--ink-500);
+}
+
+/* ---------- table ---------- */
+
+.tool-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tool-table th {
+    text-align: left;
+    font-family: var(--font-heading);
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--ink-500);
+    padding: 0.4rem;
+}
+
+.tool-table td {
+    padding: 0.5rem 0.4rem;
+    border-bottom: 1px solid var(--ink-500);
+    vertical-align: top;
+}
+
+.tool-table .notes {
+    max-width: 220px;
+    color: var(--sky);
+}
+
+.row-buttons {
+    white-space: nowrap;
+}
+
+.row-buttons .button + .button {
+    margin-left: 0.35rem;
+}
+
+.row-highlight td {
+    background: rgba(151, 240, 176, 0.08);
+}
+
+.tag {
+    border: 1px solid var(--peach);
+    color: var(--peach);
+    border-radius: 999px;
+    padding: 0 0.5rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+/* ---------- list states: loading, error, empty ---------- */
+
+.state {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px dashed var(--ink-500);
+}
+
+.state-loading {
+    flex-direction: row;
+    align-items: center;
+    color: var(--lavender);
+}
+
+.state-error {
+    border-color: var(--pink);
+    color: var(--pink);
+}
+
+.state-empty {
+    border-color: var(--butter);
+    color: var(--butter);
+}
+
+.spinner {
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 2px solid var(--text-faint);
+    border-top-color: var(--lavender);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ---------- status banner ---------- */
+
+.banner {
+    margin-bottom: 1rem;
+    padding: 0.6rem 1rem;
+    border-radius: 10px;
+    color: var(--ink-900);
+}
+
+.banner-success { background: var(--mint); }
+.banner-error { background: var(--pink); }
+
+/* ---------- form ---------- */
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-bottom: 0.7rem;
+}
+
+input, textarea {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text-body);
+    background: var(--ink-700);
+    border: 1px solid var(--ink-500);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+}
+
+.validation-message {
+    color: var(--pink);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+}
+
+input.invalid, textarea.invalid {
+    border-color: var(--pink);
+}
+
+.form-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* ---------- request log ---------- */
+
+.request-log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+}
+
+.request-log li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: baseline;
+}
+
+.log-time {
+    color: var(--text-muted);
+}
+
+.log-ok .log-outcome { color: var(--mint); }
+.log-bad .log-outcome { color: var(--pink); }
+
+.method {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--ink-900);
+    border-radius: 6px;
+    padding: 0 0.4rem;
+}
+
+.method-get { background: var(--sky); }
+.method-post { background: var(--mint); }
+.method-put { background: var(--butter); }
+.method-delete { background: var(--pink); }
+
+/* ---------- Blazor's built-in crash bar ---------- */
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 0.6rem 1.25rem;
+    background: var(--pink);
+    color: var(--ink-900);
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+}

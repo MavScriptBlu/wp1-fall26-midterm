@@ -1,0 +1,93 @@
+@using ShopTools.Web.Models
+
+@* ==========================================================
+   TOOL FORM
+   One form that does double duty: Add (POST) and Edit (PUT).
+   The page tells it which mode it's in, the form just
+   collects the fields and hands them back.
+   ========================================================== *@
+
+<section class="card form-card">
+    <h2>@(IsEditing ? $"Edit tool #{EditingToolId}" : "Add a tool")</h2>
+    <p class="muted">@(IsEditing ? "Saving sends a PUT to the API." : "Saving sends a POST to the API.")</p>
+
+    <EditForm Model="Input" OnValidSubmit="HandleValidSubmit" FormName="tool-form">
+        <DataAnnotationsValidator />
+
+        <label>
+            Name
+            <InputText @bind-Value="Input.Name" placeholder="Digital Caliper (6 in)" />
+            <ValidationMessage For="() => Input.Name" />
+        </label>
+
+        <label>
+            Category
+            <InputText @bind-Value="Input.Category" list="category-suggestions" placeholder="Measuring" />
+            <ValidationMessage For="() => Input.Category" />
+        </label>
+        <datalist id="category-suggestions">
+            <option value="Measuring"></option>
+            <option value="Cutting"></option>
+            <option value="Hand Tools"></option>
+            <option value="Workholding"></option>
+            <option value="Safety"></option>
+        </datalist>
+
+        <label>
+            Quantity
+            <InputNumber @bind-Value="Input.Quantity" min="0" max="9999" />
+            <ValidationMessage For="() => Input.Quantity" />
+        </label>
+
+        <label>
+            Location
+            <InputText @bind-Value="Input.Location" placeholder="Tool crib, bin C-14" />
+            <ValidationMessage For="() => Input.Location" />
+        </label>
+
+        <label>
+            Notes (optional)
+            <InputTextArea @bind-Value="Input.Notes" rows="2" />
+            <ValidationMessage For="() => Input.Notes" />
+        </label>
+
+        <div class="form-buttons">
+            <button type="submit" class="button button-mint" disabled="@IsSaving">
+                @(IsSaving ? "Saving..." : IsEditing ? "Save changes (PUT)" : "Add tool (POST)")
+            </button>
+
+            @if (IsEditing)
+            {
+                <button type="button" class="button button-ghost" @onclick="OnCancel" disabled="@IsSaving">Cancel</button>
+            }
+        </div>
+    </EditForm>
+</section>
+
+@code {
+    // the page owns the input object, so it can fill it in when you hit Edit
+    [Parameter, EditorRequired]
+    public ShopToolInput Input { get; set; } = new ShopToolInput();
+
+    [Parameter]
+    public int? EditingToolId { get; set; }
+
+    [Parameter]
+    public bool IsSaving { get; set; }
+
+    [Parameter]
+    public EventCallback<ShopToolInput> OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+
+    private bool IsEditing => EditingToolId.HasValue;
+
+    /// <summary>
+    /// Only fires once the form's own checks pass, then the page decides POST or PUT.
+    /// </summary>
+    private async Task HandleValidSubmit()
+    {
+        await OnSave.InvokeAsync(Input);
+    }
+}

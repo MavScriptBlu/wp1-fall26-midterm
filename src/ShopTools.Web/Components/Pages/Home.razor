@@ -1,0 +1,262 @@
+@page "/"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using ShopTools.Web.Components.Shared
+@using ShopTools.Web.Models
+@using ShopTools.Web.Services
+@inject ShopToolApiClient ApiClient
+
+@* ==========================================================
+   HOME - the tool crib
+   The whole demo lives on this one page:
+     GET    loads the table (and loads a tool when you hit Edit)
+     POST   the Add form
+     PUT    the Edit form
+     DELETE the Delete button on each row
+   Prerender is off so the loading state actually shows up.
+   ========================================================== *@
+
+<PageTitle>Shop Tools</PageTitle>
+
+<header class="page-header">
+    <h1>Shop Tools</h1>
+    <p class="muted">A tiny tool crib. Every change goes through the Shop Tools API.</p>
+</header>
+
+@* ---------- status banner (what just happened) ---------- *@
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="banner @(statusIsError ? "banner-error" : "banner-success")" role="status">
+        @statusMessage
+    </div>
+}
+
+<div class="layout">
+    <section class="card list-card">
+        <div class="list-header">
+            <h2>Tools</h2>
+            <button class="button button-lavender" @onclick="LoadToolsAsync" disabled="@isLoading">
+                @(isLoading ? "Loading..." : "Refresh (GET)")
+            </button>
+        </div>
+
+        @* ---------- the four list states: loading, error, empty, data ---------- *@
+        @if (isLoading)
+        {
+            <div class="state state-loading" role="status">
+                <span class="spinner" aria-hidden="true"></span>
+                Loading tools from the API...
+            </div>
+        }
+        else if (loadError is not null)
+        {
+            <div class="state state-error" role="alert">
+                <strong>Couldn't load the tools.</strong>
+                <span>@loadError</span>
+                <button class="button button-pink" @onclick="LoadToolsAsync">Try again</button>
+            </div>
+        }
+        else if (tools is null || tools.Count == 0)
+        {
+            <div class="state state-empty">
+                <strong>The tool crib is empty.</strong>
+                <span>The API sent back an empty list. Add a tool with the form to fill it back up.</span>
+            </div>
+        }
+        else
+        {
+            <table class="tool-table">
+                <thead>
+                    <tr>
+                        <th>Id</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Qty</th>
+                        <th>Location</th>
+                        <th>Notes</th>
+                        <th>Updated</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (ShopTool tool in tools)
+                    {
+                        <tr class="@(tool.Id == highlightToolId ? "row-highlight" : string.Empty)">
+                            <td>@tool.Id</td>
+                            <td>@tool.Name</td>
+                            <td><span class="tag">@tool.Category</span></td>
+                            <td>@tool.Quantity</td>
+                            <td>@tool.Location</td>
+                            @* plain @ output is HTML encoded, so API text shows as text, never as markup *@
+                            <td class="notes">@tool.Notes</td>
+                            <td class="muted">@tool.UpdatedAtUtc.ToLocalTime().ToString("h:mm:ss tt")</td>
+                            <td class="row-buttons">
+                                <button class="button button-small button-sky" @onclick="() => StartEditAsync(tool.Id)" disabled="@IsBusy">Edit</button>
+                                <button class="button button-small button-pink" @onclick="() => DeleteToolAsync(tool)" disabled="@IsBusy">
+                                    @(deletingToolId == tool.Id ? "Deleting..." : "Delete")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <div class="side-column">
+        <ToolForm Input="formInput"
+                  EditingToolId="editingToolId"
+                  IsSaving="isSaving"
+                  OnSave="SaveToolAsync"
+                  OnCancel="CancelEdit" />
+
+        <RequestLogPanel />
+    </div>
+</div>
+
+@code {
+    /* ---------- page state ---------- */
+
+    private List<ShopTool>? tools;
+    private bool isLoading;
+    private string? loadError;
+
+    private ShopToolInput formInput = new ShopToolInput();
+    private int? editingToolId;
+    private bool isSaving;
+    private int? deletingToolId;
+
+    // the row that just got made or changed gets a glow so you can spot it in the video
+    private int? highlightToolId;
+
+    private string? statusMessage;
+    private bool statusIsError;
+
+    private bool IsBusy => isSaving || deletingToolId.HasValue;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadToolsAsync();
+    }
+
+    /* ---------- GET: load the list ---------- */
+
+    /// <summary>
+    /// Pulls a fresh list from the API. Nothing is hard coded, the table is always the live answer.
+    /// </summary>
+    private async Task LoadToolsAsync()
+    {
+        isLoading = true;
+        loadError = null;
+
+        ApiResult<List<ShopTool>> result = await ApiClient.GetAllAsync();
+
+        if (result.IsSuccess)
+        {
+            tools = result.Data ?? new List<ShopTool>();
+        }
+        else
+        {
+            tools = null;
+            loadError = result.ErrorMessage;
+        }
+
+        isLoading = false;
+    }
+
+    /* ---------- GET one: load a tool into the form ---------- */
+
+    /// <summary>
+    /// Asks the API for that one tool before editing, so the form never edits stale data.
+    /// </summary>
+    private async Task StartEditAsync(int toolId)
+    {
+        ApiResult<ShopTool> result = await ApiClient.GetByIdAsync(toolId);
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            ShowStatus(result.ErrorMessage ?? "Couldn't load that tool.", true);
+            await LoadToolsAsync();
+            return;
+        }
+
+        editingToolId = result.Data.Id;
+        formInput = ShopToolInput.FromTool(result.Data);
+        statusMessage = null;
+    }
+
+    private void CancelEdit()
+    {
+        editingToolId = null;
+        formInput = new ShopToolInput();
+    }
+
+    /* ---------- POST or PUT: save the form ---------- */
+
+    /// <summary>
+    /// No tool picked = POST a new one. Tool picked = PUT over the old one.
+    /// </summary>
+    private async Task SaveToolAsync(ShopToolInput input)
+    {
+        isSaving = true;
+
+        bool isUpdate = editingToolId.HasValue;
+        ApiResult<ShopTool> result = isUpdate
+            ? await ApiClient.UpdateAsync(editingToolId!.Value, input)
+            : await ApiClient.CreateAsync(input);
+
+        isSaving = false;
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            ShowStatus(result.ErrorMessage ?? "The save didn't go through.", true);
+            return;
+        }
+
+        string action = isUpdate ? "Updated" : "Added";
+        string method = isUpdate ? "PUT" : "POST";
+        ShowStatus($"{action} \"{result.Data.Name}\" (id {result.Data.Id}). {method} came back {result.StatusCode}.", false);
+
+        highlightToolId = result.Data.Id;
+        CancelEdit();
+
+        // reload from the API so the table proves the change actually stuck
+        await LoadToolsAsync();
+    }
+
+    /* ---------- DELETE: toss a tool ---------- */
+
+    /// <summary>
+    /// Deletes the tool, then reloads the list so you can see it's really gone.
+    /// </summary>
+    private async Task DeleteToolAsync(ShopTool tool)
+    {
+        deletingToolId = tool.Id;
+
+        ApiResult<bool> result = await ApiClient.DeleteAsync(tool.Id);
+
+        deletingToolId = null;
+
+        if (!result.IsSuccess)
+        {
+            ShowStatus(result.ErrorMessage ?? "The delete didn't go through.", true);
+            await LoadToolsAsync();
+            return;
+        }
+
+        // if you deleted the tool you were editing, drop out of edit mode
+        if (editingToolId == tool.Id)
+        {
+            CancelEdit();
+        }
+
+        ShowStatus($"Deleted \"{tool.Name}\" (id {tool.Id}). DELETE came back {result.StatusCode}.", false);
+        highlightToolId = null;
+        await LoadToolsAsync();
+    }
+
+    private void ShowStatus(string message, bool isError)
+    {
+        statusMessage = message;
+        statusIsError = isError;
+    }
+}
