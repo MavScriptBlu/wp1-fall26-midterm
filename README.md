@@ -7,9 +7,9 @@ Shop Tools is a tool crib tracker. Coming from the shop floor, the tool crib was
 It's two C# apps on .NET 10:
 
 | Folder | What it is | Runs on |
-|---|---|---|
-| `src/ShopTools.Api` | ASP.NET Core minimal API | http://localhost:5080 |
-| `src/ShopTools.Web` | Blazor (Server) app that calls the API | http://localhost:5090 |
+| --- | --- | --- |
+| `src/ShopTools.Api` | ASP.NET Core minimal API | <http://localhost:5080> |
+| `src/ShopTools.Web` | Blazor (Server) app that calls the API | <http://localhost:5090> |
 | `tests/ShopTools.Tests` | xUnit tests for the API routes and the app's API client | |
 
 ## Running it locally
@@ -20,25 +20,25 @@ Open two terminals in the repo folder.
 
 **Terminal 1, the API:**
 
-```
+```dotnet
 dotnet run --project src/ShopTools.Api
 ```
 
-To make sure it's up, open http://localhost:5080/api/tools. The starter tools show up as JSON.
+To make sure it's up, open <http://localhost:5080/api/tools>. The starter tools show up as JSON.
 
 **Terminal 2, the app:**
 
-```
+```dotnet
 dotnet run --project src/ShopTools.Web
 ```
 
-Then open http://localhost:5090.
+Then open <http://localhost:5090>.
 
 The app finds the API through `ShopToolsApi:BaseUrl` in `src/ShopTools.Web/appsettings.json`. If the API moves ports, that's the one spot to change.
 
 **Tests:**
 
-```
+```dotnet
 dotnet test
 ```
 
@@ -49,7 +49,7 @@ The API keeps tools in memory, so restarting it puts everything back to the 4 st
 Every route works on the **shop tool** resource.
 
 | Method | Route | What it does | Good answer | Bad answers |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | GET | `/api/tools` | Get every tool | 200 + list (can be `[]`) | |
 | GET | `/api/tools/{id}` | Get one tool | 200 + tool | 404 if no tool has that id |
 | POST | `/api/tools` | Make a new tool | 201 + new tool + `Location` header | 400 with what's wrong |
@@ -88,7 +88,7 @@ After every POST, PUT and DELETE the app does a fresh GET, so the table always s
 - **Empty:** if the API sends back an empty list, a separate "The tool crib is empty" box shows instead of an empty table.
 - **Failures:** two kinds, both shown in plain words, never a crash.
   - The API answered with an error (400, 404, 500): the app reads the API's error message and shows it in a red banner, like "Tool not found. There's no tool with id 9. (404)".
-  - The API never answered (not running, wrong port, timed out after 10 seconds): the table spot shows "Couldn't reach the Shop Tools API at http://localhost:5080/. Is it running?" with a **Try again** button.
+  - The API never answered (not running, wrong port, timed out after 10 seconds): the table spot shows "Couldn't reach the Shop Tools API at <http://localhost:5080/>. Is it running?" with a **Try again** button.
 - **API text stays text:** everything from the API is printed with Blazor's normal `@value` output, which escapes HTML. The Lathe Chuck Key starter tool has `<b>Never.</b>` in its notes as a test. It shows up as those exact characters, not bold, because the app never trusts API text as HTML.
 
 The form checks the basics first (required fields, quantity range) and the API checks again on its own, so bad data can't sneak in either way.
